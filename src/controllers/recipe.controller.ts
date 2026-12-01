@@ -67,16 +67,43 @@ export const getRecipes = async (req: Request, res: Response) => {
 
     const andConditions: Prisma.RecipeWhereInput[] = [];
 
-    // -------------------------
-    // Search by recipe title
-    // -------------------------
+   
 
-    if (query) {
-      where.title = {
-        contains: String(query),
+   // -------------------------
+// Search by recipe title, description, and ingredients
+// -------------------------
+
+if (query && String(query).trim()) {
+  const searchTerm = String(query).trim();
+
+  where.OR = [
+    {
+      title: {
+        contains: searchTerm,
         mode: "insensitive",
-      };
-    }
+      },
+    },
+    {
+      description: {
+        contains: searchTerm,
+        mode: "insensitive",
+      },
+    },
+    {
+      ingredients: {
+        some: {
+          ingredient: {
+            name: {
+              contains: searchTerm,
+              mode: "insensitive",
+            },
+          },
+        },
+      },
+    },
+  ];
+}
+
     /// category
     if (category) {
       where.categories = {
