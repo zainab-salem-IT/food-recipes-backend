@@ -122,6 +122,29 @@ const swaggerDocument = {
             type: "string",
             example: "cmtoni12p001ey8txrtslvbng",
           },
+          recipeId: {
+            type: "string",
+            nullable: true,
+            description:
+              "The recipe this ingredient was added from. Null for ingredients added on their own.",
+            example: "cmtrecipe123",
+          },
+          ingredient: {
+            type: "object",
+            properties: {
+              id: { type: "string", example: "cmtoni12p001ey8txrtslvbng" },
+              name: { type: "string", example: "Chicken breast" },
+            },
+          },
+          recipe: {
+            type: "object",
+            nullable: true,
+            properties: {
+              id: { type: "string", example: "cmtrecipe123" },
+              title: { type: "string", example: "Chicken Caesar Salad" },
+              image: { type: "string", nullable: true },
+            },
+          },
           amount: {
             type: "number",
             nullable: true,
@@ -1082,6 +1105,8 @@ const swaggerDocument = {
       get: {
         tags: ["Shopping List"],
         summary: "Get shopping list",
+        description:
+          "Returns { items: ShoppingListItem[] }. Each item includes its ingredient and the recipe it came from (recipe is null for ingredients added on their own).",
 
         security: [
           {
@@ -1299,6 +1324,8 @@ const swaggerDocument = {
       post: {
         tags: ["Shopping List"],
         summary: "Add recipe ingredients to shopping list",
+        description:
+          "Adds every ingredient of the recipe, linked to that recipe. The same ingredient can be on the list once per recipe, each with its own isChecked state.",
 
         security: [
           {
@@ -1331,7 +1358,7 @@ const swaggerDocument = {
             description: "Recipe not found",
           },
           "409": {
-            description: "All recipe ingredients are already in shopping list",
+            description: "Recipe is already in shopping list",
           },
           "500": {
             description: "Internal server error",

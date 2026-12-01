@@ -1,6 +1,18 @@
 import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 
+// Every shopping list response includes the ingredient and the recipe it came from.
+const shoppingListItemInclude = {
+  ingredient: true,
+  recipe: {
+    select: {
+      id: true,
+      title: true,
+      image: true,
+    },
+  },
+};
+
 export const addShoppingListItem = async (
   req: Request,
   res: Response,
@@ -34,13 +46,13 @@ export const addShoppingListItem = async (
       });
     }
 
+    // Ingredients added on their own have no recipe (recipeId = null).
     const existingItem =
-      await prisma.shoppingListItem.findUnique({
+      await prisma.shoppingListItem.findFirst({
         where: {
-          userId_ingredientId: {
-            userId,
-            ingredientId,
-          },
+          userId,
+          ingredientId,
+          recipeId: null,
         },
       });
 
@@ -58,9 +70,7 @@ export const addShoppingListItem = async (
           amount: amount ?? null,
           unit: unit ?? null,
         },
-        include: {
-          ingredient: true,
-        },
+        include: shoppingListItemInclude,
       });
 
     return res.status(201).json({
@@ -93,9 +103,7 @@ export const getShoppingList = async (
       where: {
         userId,
       },
-      include: {
-        ingredient: true,
-      },
+      include: shoppingListItemInclude,
       orderBy: {
         createdAt: "desc",
       },
@@ -208,9 +216,7 @@ export const updateShoppingListItem = async (
             unit,
           }),
         },
-        include: {
-          ingredient: true,
-        },
+        include: shoppingListItemInclude,
       });
 
     return res.json({
@@ -324,51 +330,36 @@ export const addRecipeToShoppingList = async (
       });
     }
 
-    const ingredientIds = recipe.ingredients.map(
-      (item) => item.ingredientId,
-    );
-
-    const existingItems =
-      await prisma.shoppingListItem.findMany({
+    // Ingredients are kept per recipe, so the same ingredient (e.g. Chicken)
+    // can be on the list once for each recipe that needs it.
+    const recipeAlreadyAdded =
+      await prisma.shoppingListItem.findFirst({
         where: {
           userId,
-          ingredientId: {
-            in: ingredientIds,
-          },
+          recipeId,
         },
         select: {
-          ingredientId: true,
+          id: true,
         },
       });
 
-    const existingIngredientIds = new Set(
-      existingItems.map((item) => item.ingredientId),
-    );
-
-    const newIngredients = recipe.ingredients.filter(
-      (item) =>
-        !existingIngredientIds.has(item.ingredientId),
-    );
-
-    if (newIngredients.length === 0) {
+    if (recipeAlreadyAdded) {
       return res.status(409).json({
-        message:
-          "All recipe ingredients are already in shopping list",
+        message: "Recipe is already in shopping list",
       });
     }
 
     const items = await prisma.$transaction(
-      newIngredients.map((item) =>
+      recipe.ingredients.map((item) =>
         prisma.shoppingListItem.create({
           data: {
             userId,
+            recipeId,
             ingredientId: item.ingredientId,
             amount: item.amount,
             unit: item.unit,
           },
-          include: {
-            ingredient: true,
-          },
+          include: shoppingListItemInclude,
         }),
       ),
     );

@@ -64,6 +64,7 @@ model Recipe {
   mealTypes  RecipeMealType[]
   equipment  RecipeEquipment[]
   favorites Favorite[]
+  shoppingListItems ShoppingListItem[]
   queuedBy    MealPlanQueue[]
   plannedMeals PlannedMeal[]
 }
@@ -275,6 +276,8 @@ model ShoppingListItem {
   id           String   @id @default(cuid())
   userId       String
   ingredientId String
+  // The recipe this ingredient was added from. Null for ingredients added on their own.
+  recipeId     String?
 
   amount    Float?
   unit      String?
@@ -285,9 +288,12 @@ model ShoppingListItem {
 
   user       User       @relation(fields: [userId], references: [id], onDelete: Cascade)
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
+  recipe     Recipe?    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
   @@index([userId])
   @@index([ingredientId])
-  @@unique([userId, ingredientId])
+  @@index([recipeId])
+  // The same ingredient can appear once per recipe (e.g. Chicken in Recipe A and in Recipe B)
+  @@unique([userId, recipeId, ingredientId])
 }
 
