@@ -9,6 +9,7 @@ import userRoutes from "./routes/user.routes.js";
 import shoppingListRoutes from "./routes/shopping-list.routes.js";
 import categoryRoutes from "./routes/category.routes.js";
 import plannerRoutes from "./routes/planner-routes.js";
+import contactRoutes from "./routes/contact.routes.js";
 const app = express();
 
 app.use(
@@ -26,6 +27,7 @@ app.use("/api/categories", categoryRoutes);
 app.use("/api/users", userRoutes);
 app.use("/api/shopping-list", shoppingListRoutes);
 app.use("/api/planner", plannerRoutes);
+app.use("/api/contact", contactRoutes);
 app.get("/api/test-db", async (_req, res) => {
   try {
     const users = await prisma.user.findMany();

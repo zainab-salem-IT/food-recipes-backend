@@ -36,6 +36,10 @@ const swaggerDocument = {
       name: "Shopping List",
       description: "Manage user's personal shopping list",
     },
+    {
+      name: "Contact",
+      description: "Public contact form messages (no authentication required)",
+    },
   ],
 
   components: {
@@ -298,6 +302,7 @@ const swaggerDocument = {
       },
     },
 
+    
     "/api/auth/logout": {
       post: {
         tags: ["Authentication"],
@@ -311,6 +316,70 @@ const swaggerDocument = {
         responses: {
           "200": {
             description: "Logout successful",
+          },
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+
+    // =========================
+    // Contact
+    // =========================
+
+    "/api/contact": {
+      post: {
+        tags: ["Contact"],
+        summary: "Submit a contact message",
+        description:
+          "Allows visitors to send a message to the Savorly team. Authentication is not required.",
+
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name", "email", "subject", "message"],
+                properties: {
+                  name: {
+                    type: "string",
+                    minLength: 2,
+                    maxLength: 80,
+                    example: "Sarah",
+                  },
+                  email: {
+                    type: "string",
+                    format: "email",
+                    example: "sarah@example.com",
+                  },
+                  subject: {
+                    type: "string",
+                    minLength: 3,
+                    maxLength: 120,
+                    example: "Recipe suggestion",
+                  },
+                  message: {
+                    type: "string",
+                    minLength: 10,
+                    maxLength: 3000,
+                    example:
+                      "I would love to see more vegetarian recipes on Savorly!",
+                  },
+                },
+              },
+            },
+          },
+        },
+
+        responses: {
+          "201": {
+            description: "Contact message submitted successfully",
+          },
+          "400": {
+            description: "Invalid input or missing required fields",
           },
           "500": {
             description: "Internal server error",
@@ -1089,6 +1158,391 @@ const swaggerDocument = {
           },
           "401": {
             description: "Authentication required",
+          },
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+
+    // =========================
+    // Users
+    // =========================
+
+    "/api/users/me": {
+      get: {
+        tags: ["Users"],
+        summary: "Get current user's profile",
+        description:
+          "Retrieve the authenticated user's profile information, including name, email, and avatar URL.",
+
+        security: [
+          {
+            sessionCookie: [],
+          },
+        ],
+
+        responses: {
+          "200": {
+            description: "Profile retrieved successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    user: {
+                      type: "object",
+                      properties: {
+                        id: {
+                          type: "string",
+                          example: "cm123456",
+                        },
+                        name: {
+                          type: "string",
+                          example: "Zainab Salem",
+                        },
+                        email: {
+                          type: "string",
+                          format: "email",
+                          example: "zainab@example.com",
+                        },
+                        avatarUrl: {
+                          type: "string",
+                          nullable: true,
+                          example:
+                            "https://example.supabase.co/storage/v1/object/public/avatars/user/avatar.webp",
+                        },
+                        createdAt: {
+                          type: "string",
+                          format: "date-time",
+                          example: "2026-12-11T10:00:00.000Z",
+                        },
+                        updatedAt: {
+                          type: "string",
+                          format: "date-time",
+                          example: "2026-12-11T10:00:00.000Z",
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  user: {
+                    id: "cm123456",
+                    name: "Zainab Salem",
+                    email: "zainab@example.com",
+                    avatarUrl: null,
+                    createdAt: "2026-12-11T10:00:00.000Z",
+                    updatedAt: "2026-12-11T10:00:00.000Z",
+                  },
+                },
+              },
+            },
+          },
+          "401": {
+            description: "Authentication required",
+          },
+          "404": {
+            description: "User not found",
+          },
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+
+      patch: {
+        tags: ["Users"],
+        summary: "Update current user's profile",
+        description:
+          "Update the authenticated user's profile name.",
+
+        security: [
+          {
+            sessionCookie: [],
+          },
+        ],
+
+        requestBody: {
+          required: true,
+          content: {
+            "application/json": {
+              schema: {
+                type: "object",
+                required: ["name"],
+                properties: {
+                  name: {
+                    type: "string",
+                    minLength: 2,
+                    maxLength: 50,
+                    example: "Zainab Salem",
+                  },
+                },
+              },
+              example: {
+                name: "Zainab Salem",
+              },
+            },
+          },
+        },
+
+        responses: {
+          "200": {
+            description: "Profile updated successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: {
+                      type: "string",
+                      example: "Profile updated successfully",
+                    },
+                    user: {
+                      type: "object",
+                      properties: {
+                        id: { type: "string" },
+                        name: { type: "string" },
+                        email: {
+                          type: "string",
+                          format: "email",
+                        },
+                        avatarUrl: {
+                          type: "string",
+                          nullable: true,
+                        },
+                        createdAt: {
+                          type: "string",
+                          format: "date-time",
+                        },
+                        updatedAt: {
+                          type: "string",
+                          format: "date-time",
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  message: "Profile updated successfully",
+                  user: {
+                    id: "cm123456",
+                    name: "Zainab Salem",
+                    email: "zainab@example.com",
+                    avatarUrl: null,
+                    createdAt: "2026-12-11T10:00:00.000Z",
+                    updatedAt: "2026-12-11T11:00:00.000Z",
+                  },
+                },
+              },
+            },
+          },
+          "400": {
+            description: "Invalid name",
+            content: {
+              "application/json": {
+                example: {
+                  message: "Name must be between 2 and 50 characters",
+                },
+              },
+            },
+          },
+          "401": {
+            description: "Authentication required",
+          },
+          "500": {
+            description: "Internal server error",
+          },
+        },
+      },
+    },
+
+    "/api/users/me/avatar": {
+      post: {
+        tags: ["Users"],
+        summary: "Upload or replace profile avatar",
+        description:
+          "Upload a new profile picture or replace the existing one using Supabase Storage. Accepted formats: JPG, PNG, and WebP. Maximum file size: 5 MB.",
+
+        security: [
+          {
+            sessionCookie: [],
+          },
+        ],
+
+        requestBody: {
+          required: true,
+          content: {
+            "multipart/form-data": {
+              schema: {
+                type: "object",
+                required: ["avatar"],
+                properties: {
+                  avatar: {
+                    type: "string",
+                    format: "binary",
+                    description:
+                      "Profile image (JPG, PNG, or WebP). Maximum size: 5 MB.",
+                  },
+                },
+              },
+            },
+          },
+        },
+
+        responses: {
+          "200": {
+            description: "Avatar uploaded successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: {
+                      type: "string",
+                    },
+                    user: {
+                      type: "object",
+                      properties: {
+                        id: { type: "string" },
+                        name: { type: "string" },
+                        email: {
+                          type: "string",
+                          format: "email",
+                        },
+                        avatarUrl: {
+                          type: "string",
+                          nullable: true,
+                        },
+                        createdAt: {
+                          type: "string",
+                          format: "date-time",
+                        },
+                        updatedAt: {
+                          type: "string",
+                          format: "date-time",
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  message: "Avatar uploaded successfully",
+                  user: {
+                    id: "cm123456",
+                    name: "Zainab Salem",
+                    email: "zainab@example.com",
+                    avatarUrl:
+                      "https://example.supabase.co/storage/v1/object/public/avatars/cm123456/avatar.webp",
+                    createdAt: "2026-12-11T10:00:00.000Z",
+                    updatedAt: "2026-12-11T11:00:00.000Z",
+                  },
+                },
+              },
+            },
+          },
+          "400": {
+            description: "No valid image selected",
+            content: {
+              "application/json": {
+                example: {
+                  message:
+                    "Please select a valid image (JPG, PNG, or WebP)",
+                },
+              },
+            },
+          },
+          "401": {
+            description: "Authentication required",
+          },
+          "413": {
+            description: "Image size exceeds 5 MB",
+            content: {
+              "application/json": {
+                example: {
+                  message: "Image size must not exceed 5 MB",
+                },
+              },
+            },
+          },
+          "500": {
+            description: "Avatar upload failed",
+          },
+        },
+      },
+
+      delete: {
+        tags: ["Users"],
+        summary: "Delete profile avatar",
+        description:
+          "Remove the authenticated user's profile picture from Supabase Storage and clear the avatar URL from the user profile.",
+
+        security: [
+          {
+            sessionCookie: [],
+          },
+        ],
+
+        responses: {
+          "200": {
+            description: "Avatar deleted successfully",
+            content: {
+              "application/json": {
+                schema: {
+                  type: "object",
+                  properties: {
+                    message: {
+                      type: "string",
+                    },
+                    user: {
+                      type: "object",
+                      properties: {
+                        id: { type: "string" },
+                        name: { type: "string" },
+                        email: {
+                          type: "string",
+                          format: "email",
+                        },
+                        avatarUrl: {
+                          type: "string",
+                          nullable: true,
+                        },
+                        createdAt: {
+                          type: "string",
+                          format: "date-time",
+                        },
+                        updatedAt: {
+                          type: "string",
+                          format: "date-time",
+                        },
+                      },
+                    },
+                  },
+                },
+                example: {
+                  message: "Avatar deleted successfully",
+                  user: {
+                    id: "cm123456",
+                    name: "Zainab Salem",
+                    email: "zainab@example.com",
+                    avatarUrl: null,
+                    createdAt: "2026-12-11T10:00:00.000Z",
+                    updatedAt: "2026-12-11T12:00:00.000Z",
+                  },
+                },
+              },
+            },
+          },
+          "400": {
+            description: "User has no avatar",
+          },
+          "401": {
+            description: "Authentication required",
+          },
+          "404": {
+            description: "User not found",
           },
           "500": {
             description: "Internal server error",

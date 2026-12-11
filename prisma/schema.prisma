@@ -3,23 +3,25 @@ generator client {
   output   = "../src/generated/prisma"
 }
 
-
 datasource db {
   provider = "postgresql"
 }
 
 model User {
-  id           String   @id @default(cuid())
-  name         String
-  email        String   @unique
-  passwordHash String
-  createdAt    DateTime @default(now())
-  updatedAt    DateTime @updatedAt
-  sessions     Session[]
-  favorites Favorite[]
+  id                String             @id @default(cuid())
+  name              String
+  email             String             @unique
+  passwordHash      String
+  avatarUrl         String?
+  avatarPath        String?
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  sessions          Session[]
+  favorites         Favorite[]
   shoppingListItems ShoppingListItem[]
-  mealPlanQueue MealPlanQueue[]
-  plannedMeals  PlannedMeal[]
+  mealPlanQueue     MealPlanQueue[]
+  plannedMeals      PlannedMeal[]
+  
 }
 
 model Session {
@@ -33,40 +35,40 @@ model Session {
 }
 
 model Recipe {
-  id          String   @id @default(cuid())
+  id          String  @id @default(cuid())
   title       String
-  slug        String   @unique
+  slug        String  @unique
   description String?
   image       String?
 
-  prepTime    Int?
-  cookTime    Int?
-  totalTime   Int?
-  servings    Int?
+  prepTime  Int?
+  cookTime  Int?
+  totalTime Int?
+  servings  Int?
 
-  vegetarian    Boolean @default(false)
-  vegan         Boolean @default(false)
-  glutenFree    Boolean @default(false)
-  dairyFree     Boolean @default(false)
+  vegetarian      Boolean @default(false)
+  vegan           Boolean @default(false)
+  glutenFree      Boolean @default(false)
+  dairyFree       Boolean @default(false)
   containsAlcohol Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  ingredients RecipeIngredient[]
+  ingredients  RecipeIngredient[]
   instructions Instruction[]
-  nutrition Nutrition?
+  nutrition    Nutrition?
 
-  categories RecipeCategory[]
-  cuisines   RecipeCuisine[]
-  diets      RecipeDiet[]
-  allergies  RecipeAllergy[]
-  mealTypes  RecipeMealType[]
-  equipment  RecipeEquipment[]
-  favorites Favorite[]
+  categories        RecipeCategory[]
+  cuisines          RecipeCuisine[]
+  diets             RecipeDiet[]
+  allergies         RecipeAllergy[]
+  mealTypes         RecipeMealType[]
+  equipment         RecipeEquipment[]
+  favorites         Favorite[]
   shoppingListItems ShoppingListItem[]
-  queuedBy    MealPlanQueue[]
-  plannedMeals PlannedMeal[]
+  queuedBy          MealPlanQueue[]
+  plannedMeals      PlannedMeal[]
 }
 
 model MealPlanQueue {
@@ -83,13 +85,13 @@ model MealPlanQueue {
 }
 
 model PlannedMeal {
-  id        String   @id @default(cuid())
-  userId    String
-  recipeId  String
-  date      DateTime
+  id         String   @id @default(cuid())
+  userId     String
+  recipeId   String
+  date       DateTime
   mealTypeId String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
 
   user     User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   recipe   Recipe   @relation(fields: [recipeId], references: [id], onDelete: Cascade)
@@ -101,13 +103,13 @@ model PlannedMeal {
 }
 
 model Ingredient {
-  id             String   @id @default(cuid())
-  name           String   @unique
-  normalizedName  String   @unique
-  recipes RecipeIngredient[]
+  id                String             @id @default(cuid())
+  name              String             @unique
+  normalizedName    String             @unique
+  recipes           RecipeIngredient[]
   shoppingListItems ShoppingListItem[]
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
 }
 
 model RecipeIngredient {
@@ -116,10 +118,10 @@ model RecipeIngredient {
   recipeId     String
   ingredientId String
 
-  amount     Float?
-  unit       String?
+  amount      Float?
+  unit        String?
   preparation String?
-  isOptional Boolean @default(false)
+  isOptional  Boolean @default(false)
 
   recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
@@ -129,8 +131,8 @@ model RecipeIngredient {
 }
 
 model Category {
-  id      String @id @default(cuid())
-  name    String @unique
+  id      String           @id @default(cuid())
+  name    String           @unique
   image   String?
   recipes RecipeCategory[]
 }
@@ -200,7 +202,7 @@ model MealType {
   id   String @id @default(cuid())
   name String @unique
 
-  recipes RecipeMealType[]
+  recipes      RecipeMealType[]
   plannedMeals PlannedMeal[]
 }
 
@@ -235,9 +237,9 @@ model Instruction {
   id       String @id @default(cuid())
   recipeId String
 
-  step      Int
-  text      String
-  section   String?
+  step    Int
+  text    String
+  section String?
 
   recipe Recipe @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
@@ -273,7 +275,7 @@ model Favorite {
 }
 
 model ShoppingListItem {
-  id           String   @id @default(cuid())
+  id           String  @id @default(cuid())
   userId       String
   ingredientId String
   // The recipe this ingredient was added from. Null for ingredients added on their own.
@@ -281,7 +283,7 @@ model ShoppingListItem {
 
   amount    Float?
   unit      String?
-  isChecked Boolean  @default(false)
+  isChecked Boolean @default(false)
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
@@ -290,10 +292,20 @@ model ShoppingListItem {
   ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Cascade)
   recipe     Recipe?    @relation(fields: [recipeId], references: [id], onDelete: Cascade)
 
+  // The same ingredient can appear once per recipe (e.g. Chicken in Recipe A and in Recipe B)
+  @@unique([userId, recipeId, ingredientId])
   @@index([userId])
   @@index([ingredientId])
   @@index([recipeId])
-  // The same ingredient can appear once per recipe (e.g. Chicken in Recipe A and in Recipe B)
-  @@unique([userId, recipeId, ingredientId])
 }
 
+model ContactMessage {
+  id        String   @id @default(cuid())
+  name      String
+  email     String
+  subject   String
+  message   String
+  createdAt DateTime @default(now())
+
+  @@index([createdAt])
+}
