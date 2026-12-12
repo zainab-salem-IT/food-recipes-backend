@@ -3,7 +3,7 @@ import type { Request, Response } from "express";
 import { prisma } from "../lib/prisma.js";
 import { supabase } from "../lib/supabase.js";
 
-const avatarBucket = "avatars";
+const avatarBucket = "avatard";
 
 const userSelect = {
   id: true,
@@ -103,10 +103,17 @@ export const uploadMyAvatar = async (req: Request, res: Response) => {
         upsert: false,
       });
 
-    if (uploadError) {
-      console.error("Supabase avatar upload error:", uploadError);
-      return res.status(500).json({ message: "Could not upload avatar" });
-    }
+ if (uploadError) {
+  console.error("Supabase avatar upload error:", {
+    message: uploadError.message,
+    name: uploadError.name,
+  });
+
+  return res.status(500).json({
+    message: "Could not upload avatar",
+    error: uploadError.message,
+  });
+}
 
     const { data: publicUrlData } = supabase.storage
       .from(avatarBucket)
