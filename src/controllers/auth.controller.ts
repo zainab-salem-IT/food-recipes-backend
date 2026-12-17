@@ -72,10 +72,7 @@ export const login = async (req: Request, res: Response) => {
       });
     }
 
-    const passwordMatch = await bcrypt.compare(
-      password,
-      user.passwordHash,
-    );
+    const passwordMatch = await bcrypt.compare(password, user.passwordHash);
 
     if (!passwordMatch) {
       return res.status(401).json({
@@ -96,11 +93,14 @@ export const login = async (req: Request, res: Response) => {
       },
     });
 
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.cookie("session", token, {
       httpOnly: true,
-      secure: process.env.NODE_ENV === "production",
-      sameSite: "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
       expires: expiresAt,
+      path: "/",
     });
 
     return res.json({
@@ -145,7 +145,14 @@ export const logout = async (req: Request, res: Response) => {
       });
     }
 
-    res.clearCookie("session");
+    const isProduction = process.env.NODE_ENV === "production";
+
+    res.clearCookie("session", {
+      httpOnly: true,
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
+    });
 
     return res.json({
       message: "Logout successful",

@@ -3,21 +3,7 @@ import { Prisma } from "../generated/prisma/client.js";
 import { prisma } from "../lib/prisma.js";
 
 
-type PlannedMealWithRelations = Prisma.PlannedMealGetPayload<{
-  include: {
-    recipe: {
-      select: {
-        id: true;
-        title: true;
-        image: true;
-        totalTime: true;
-      };
-    };
-    mealType: true;
-  };
-}>;
 
-const plannedMeals: PlannedMealWithRelations[] = [];
 
 // POST /api/planner/queue/:recipeId
 export const addRecipeToQueue = async (req: Request, res: Response) => {

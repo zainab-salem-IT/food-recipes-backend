@@ -9,7 +9,7 @@ import {
   removeRecipeFromQueue,
   scheduleRecipe,
   updatePlannedMeal,
-} from "../controllers/planner-controller.js";
+} from "../controllers/planner.controller.js";
 
 const router = Router();
 

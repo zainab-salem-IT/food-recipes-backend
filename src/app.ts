@@ -12,9 +12,21 @@ import plannerRoutes from "./routes/planner-routes.js";
 import contactRoutes from "./routes/contact.routes.js";
 const app = express();
 
+const allowedOrigins = (
+  process.env.CLIENT_URL || "http://localhost:5173,http://localhost:4173"
+)
+  .split(",")
+  .map((origin) => origin.trim());
+
 app.use(
   cors({
-    origin: ["http://localhost:5173", "http://localhost:4173"],
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+
+      return callback(new Error("Not allowed by CORS"));
+    },
     credentials: true,
   }),
 );
@@ -28,20 +40,21 @@ app.use("/api/users", userRoutes);
 app.use("/api/shopping-list", shoppingListRoutes);
 app.use("/api/planner", plannerRoutes);
 app.use("/api/contact", contactRoutes);
+
 app.get("/api/test-db", async (_req, res) => {
   try {
-    const users = await prisma.user.findMany();
+    await prisma.$queryRaw`SELECT 1`;
 
     res.json({
       message: "Database connection works",
-      users,
     });
   } catch (error) {
-    console.error(error);
+    console.error("Database connection failed:", error);
 
     res.status(500).json({
       message: "Database connection failed",
     });
   }
 });
+
 export default app;
